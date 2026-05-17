@@ -32,6 +32,18 @@ class PerformanceMonitor:
             self.inference_times.append(time.perf_counter() - self._inference_start)
             self._inference_start = None
 
+    def end_batch_inference(self, batch_size):
+        """Record total batch time and attribute equal share to each frame."""
+        if self._inference_start is None:
+            return
+        elapsed = time.perf_counter() - self._inference_start
+        self._inference_start = None
+        per_frame = elapsed / max(batch_size, 1)
+        for _ in range(batch_size):
+            self.inference_times.append(per_frame)
+        self._last_batch_ms = elapsed * 1000
+        self._last_batch_size = batch_size
+
     def end_frame(self, frame_idx=0, **extra):
         if self._frame_start is None:
             return None
@@ -51,6 +63,7 @@ class PerformanceMonitor:
             "inference_ms": inference_s * 1000,
             "ram_mb": ram_mb,
             "cpu_pct": cpu_pct,
+            "batch_size": extra.pop("batch_size", 1),
             **extra,
         }
         self.samples.append(sample)
@@ -65,8 +78,9 @@ class PerformanceMonitor:
     def draw_overlay(self, img, sample):
         if sample is None:
             return
+        batch = sample.get("batch_size", 1)
         lines = [
-            f"FPS: {sample['fps']:.1f} (avg {self.avg_fps():.1f})",
+            f"FPS: {sample['fps']:.1f} (avg {self.avg_fps():.1f}) | batch: {batch}",
             f"Frame: {sample['frame_ms']:.0f} ms | YOLO: {sample['inference_ms']:.0f} ms",
             f"RAM: {sample['ram_mb']:.0f} MB | CPU: {sample['cpu_pct']:.0f}%",
         ]

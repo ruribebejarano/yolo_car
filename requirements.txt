@@ -1,0 +1,17 @@
+ultralytics>=8.3.162
+cvzone==1.6.1
+hydra-core>=1.2.0
+matplotlib>=3.3.0
+numpy==1.24.3
+opencv-python>=4.6.0.66
+Pillow>=8.0.0
+PyYAML>=5.3.1
+requests>=2.23.0
+scipy>=1.4.1
+torch>=1.12.1
+torchvision>=0.13.1
+tqdm>=4.64.0
+filterpy==1.4.5
+scikit-image>=0.19.3
+psutil>=5.9.0
+# lap==0.4.0
